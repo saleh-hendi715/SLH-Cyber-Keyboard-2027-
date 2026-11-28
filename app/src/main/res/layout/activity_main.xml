@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#090D12"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SLH KEYBOARD"
+            android:textColor="#00C8FF"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="— 2027 — • Type Beyond Limits"
+            android:textColor="#D4AF37"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:layout_marginBottom="18dp" />
+
+        <Button
+            android:id="@+id/btnEnableKb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. تفعيل SLH KEYBOARD 2027"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnSelectKb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. اختيار الكيبورد الآن"
+            android:layout_marginBottom="18dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎨 الثيمات الجاهزة (8 أنماط):"
+            android:textColor="#00C8FF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:id="@+id/themeButtonsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="18dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⚙️ إعدادات الكتابة:"
+            android:textColor="#00C8FF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <Switch
+            android:id="@+id/swNumRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="إظهار صف الأرقام العلوي"
+            android:textColor="#F1F5F9"
+            android:paddingVertical="8dp" />
+
+        <Switch
+            android:id="@+id/swPredictions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="الإكمال التلقائي للكلمات"
+            android:textColor="#F1F5F9"
+            android:paddingVertical="8dp" />
+
+        <Switch
+            android:id="@+id/swAutoCorrect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="التصحيح التلقائي عند المسافة"
+            android:textColor="#F1F5F9"
+            android:paddingVertical="8dp" />
+
+        <Switch
+            android:id="@+id/swSound"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="صوت الضغط على المفاتيح"
+            android:textColor="#F1F5F9"
+            android:paddingVertical="8dp" />
+
+        <Switch
+            android:id="@+id/swVibrate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="الاهتزاز الخفيف عند الكتابة"
+            android:textColor="#F1F5F9"
+            android:paddingVertical="8dp" />
+
+        <Switch
+            android:id="@+id/swIncognito"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="الوضع الخفي (عدم حفظ الحافظة)"
+            android:textColor="#F1F5F9"
+            android:paddingVertical="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SLH KEYBOARD • 2027\nType Beyond Limits • اكتب بلا حدود"
+            android:textColor="#94A3B8"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:layout_marginTop="20dp" />
+
+    </LinearLayout>
+</ScrollView>
