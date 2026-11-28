@@ -17,6 +17,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -54,20 +55,26 @@ class SLHKeyboardService : InputMethodService() {
         "Type Beyond Limits. اكتب بلا حدود."
     )
 
-    private val numRowKeys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
+    private val numRowKeys = listOf("١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "٠")
 
+    // ترتيب الحروف العربية كما في الصورة (من اليمين إلى اليسار)
     private val arRows = listOf(
-        listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"),
-        listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"),
-        listOf("ذ", "ء", "ؤ", "ر", "ى", "ة", "و", "ز", "ظ", "د", "BACK"),
-        listOf("NUMPAD", "EMOJI", "LANG", "SPACE", ".", "ENTER")
+        listOf("ج", "ح", "خ", "ه", "ع", "غ", "ف", "ق", "ث", "ص", "ض"),
+        listOf("ط", "ك", "م", "ن", "ت", "ا", "ل", "ب", "ي", "س", "ش"),
+        listOf("د", "ظ", "ز", "و", "ة", "ى", "ر", "ؤ", "ء", "ذ", "BACK"),
+        listOf("NUMPAD", "LANG", "EMOJI", "SPACE", ".", "ENTER")
+    )
+
+    private val arSubDigits = mapOf(
+        "ض" to "١", "ص" to "٢", "ث" to "٣", "ق" to "٤", "ف" to "٥",
+        "غ" to "٦", "ع" to "٧", "ه" to "٨", "خ" to "٩", "ح" to "٠"
     )
 
     private val enRows = listOf(
         listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
         listOf("SHIFT", "z", "x", "c", "v", "b", "n", "m", "BACK"),
-        listOf("NUMPAD", "EMOJI", "LANG", "SPACE", ".", "ENTER")
+        listOf("NUMPAD", "LANG", "EMOJI", "SPACE", ".", "ENTER")
     )
 
     private val sym1Rows = listOf(
@@ -137,8 +144,8 @@ class SLHKeyboardService : InputMethodService() {
         "ة" to listOf("ه" to "ه", "ت" to "ت"),
         "و" to listOf("ؤ" to "ؤ"),
         "." to listOf(
-            "◌َ" to "\u064E", "◌ُ" to "\u064F", "◌ِ" to "\u0650", "◌ْ" to "\u0652",
-            "◌ّ" to "\u0651", "◌ً" to "\u064B", "◌ٌ" to "\u064C", "◌ٍ" to "\u064D",
+            "ـَ" to "\u064E", "ـُ" to "\u064F", "ـِ" to "\u0650", "ـْ" to "\u0652",
+            "ـّ" to "\u0651", "ـً" to "\u064B", "ـٌ" to "\u064C", "ـٍ" to "\u064D",
             "ـ" to "ـ", "؟" to "؟", "!" to "!", "،" to "،", "؛" to "؛", ":" to ":"
         ),
         "q" to listOf("1" to "1"), "w" to listOf("2" to "2"), "e" to listOf("3" to "3", "é" to "é"),
@@ -402,6 +409,8 @@ class SLHKeyboardService : InputMethodService() {
             return
         }
         suggestionsStrip.visibility = View.VISIBLE
+        suggestionsStrip.layoutDirection =
+            if (currentLang == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         val theme = prefs.getCurrentTheme()
         val active = getActiveWord()
 
@@ -486,13 +495,15 @@ class SLHKeyboardService : InputMethodService() {
     }
 
     private fun buildRow(keys: List<String>, theme: SLHTheme, isNumRow: Boolean): LinearLayout {
+        val isRtlLang = currentLang == "ar" && layer == "letters"
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
+            layoutDirection = if (isRtlLang) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 0, 0, 6) }
+            ).apply { setMargins(0, 0, 0, dp(6)) }
             layoutParams = lp
         }
 
@@ -517,26 +528,12 @@ class SLHKeyboardService : InputMethodService() {
                 else -> 1.0f
             }
 
-            val heightPx = dp(if (isNumRow) 34 else 45)
-            val keyView = TextView(this).apply {
-                text = display
-                gravity = Gravity.CENTER
-                textSize = when (raw) {
-                    "SPACE" -> 12f
-                    "BACK", "SHIFT", "NUMPAD", "SYM1", "SYM2", "ABC", "LANG", "EMOJI" -> 14f
-                    else -> 18f
-                }
-                val isEnter = raw == "ENTER"
-                val isFn = raw in listOf("BACK", "SHIFT", "NUMPAD", "SYM1", "SYM2", "ABC", "LANG", "EMOJI")
-                setTextColor(
-                    Color.parseColor(
-                        when {
-                            isEnter -> "#05080E"
-                            raw == "SHIFT" && isShift -> theme.goldHex
-                            else -> theme.textHex
-                        }
-                    )
-                )
+            val heightPx = dp(if (isNumRow) 36 else 52)
+            val isEnter = raw == "ENTER"
+            val isFn = raw in listOf("BACK", "SHIFT", "NUMPAD", "SYM1", "SYM2", "ABC", "LANG", "EMOJI")
+            val subDigit = if (isRtlLang && raw in arSubDigits) arSubDigits[raw] else null
+
+            val box = FrameLayout(this).apply {
                 background = GradientDrawable().apply {
                     cornerRadius = dp(10).toFloat()
                     if (isEnter) {
@@ -551,8 +548,47 @@ class SLHKeyboardService : InputMethodService() {
                 }
             }
 
-            attachKeyTouch(keyView, raw, display)
-            row.addView(keyView)
+            val tvMain = TextView(this).apply {
+                text = display
+                gravity = Gravity.CENTER
+                typeface = Typeface.DEFAULT_BOLD
+                textSize = when (raw) {
+                    "SPACE" -> 13f
+                    "BACK", "SHIFT", "NUMPAD", "SYM1", "SYM2", "ABC", "LANG", "EMOJI" -> 14f
+                    else -> 20f
+                }
+                setTextColor(
+                    Color.parseColor(
+                        when {
+                            isEnter -> "#05080E"
+                            raw == "SHIFT" && isShift -> theme.goldHex
+                            else -> theme.textHex
+                        }
+                    )
+                )
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            }
+            box.addView(tvMain)
+
+            if (subDigit != null) {
+                box.addView(TextView(this).apply {
+                    text = subDigit
+                    textSize = 9f
+                    setTextColor(Color.parseColor(theme.goldHex))
+                    setPadding(dp(4), dp(2), dp(4), 0)
+                    layoutParams = FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.TOP or Gravity.START
+                    )
+                })
+            }
+
+            attachKeyTouch(box, raw, display)
+            row.addView(box)
         }
         return row
     }
@@ -562,6 +598,7 @@ class SLHKeyboardService : InputMethodService() {
         val grid = GridLayout(this).apply {
             columnCount = 5
             rowCount = 4
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
 
         val cells = listOf(
@@ -584,7 +621,8 @@ class SLHKeyboardService : InputMethodService() {
                 val tv = TextView(this).apply {
                     text = label
                     gravity = Gravity.CENTER
-                    textSize = if (raw.length == 1 && raw[0].isDigit()) 20f else 15f
+                    typeface = Typeface.DEFAULT_BOLD
+                    textSize = if (raw.length == 1 && raw[0].isDigit()) 21f else 15f
                     val isEnter = raw == "ENTER"
                     val isFn = cIdx == 0 || cIdx == 4 || rIdx == 3
                     setTextColor(Color.parseColor(if (isEnter) "#05080E" else theme.textHex))
@@ -601,7 +639,7 @@ class SLHKeyboardService : InputMethodService() {
                         GridLayout.spec(cIdx, 1f)
                     ).apply {
                         width = 0
-                        height = dp(48)
+                        height = dp(54)
                         setMargins(dp(2), dp(2), dp(2), dp(2))
                     }
                 }
@@ -632,7 +670,10 @@ class SLHKeyboardService : InputMethodService() {
 
         val list = if (emojiCategory == "recent") recentEmojis else (emojiCategories[emojiCategory]?.second ?: emptyList())
         val scroll = ScrollView(this).apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(195)) }
-        val grid = GridLayout(this).apply { columnCount = 9 }
+        val grid = GridLayout(this).apply {
+            columnCount = 9
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+        }
         list.forEach { em ->
             grid.addView(TextView(this).apply {
                 text = em
@@ -658,12 +699,12 @@ class SLHKeyboardService : InputMethodService() {
             orientation = LinearLayout.HORIZONTAL
             addView(Button(this@SLHKeyboardService).apply {
                 text = if (currentLang == "ar") "أ ب ج" else "ABC"
-                layoutParams = LinearLayout.LayoutParams(0, dp(38), 1f)
+                layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f)
                 setOnClickListener { feedback(); layer = "letters"; renderCurrentLayer() }
             })
             addView(Button(this@SLHKeyboardService).apply {
                 text = "⌫"
-                layoutParams = LinearLayout.LayoutParams(0, dp(38), 1f)
+                layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f)
                 setOnClickListener { feedback(); sendBackspace() }
             })
         })
@@ -718,10 +759,11 @@ class SLHKeyboardService : InputMethodService() {
         val theme = prefs.getCurrentTheme()
         val popupRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(6), dp(6), dp(6), dp(6))
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(8), dp(8), dp(8), dp(8))
             background = GradientDrawable().apply {
                 setColor(Color.parseColor(theme.bgHex))
-                cornerRadius = dp(12).toFloat()
+                cornerRadius = dp(14).toFloat()
                 setStroke(dp(2), Color.parseColor(theme.accentHex))
             }
         }
@@ -729,10 +771,11 @@ class SLHKeyboardService : InputMethodService() {
         alts.forEach { (label, value) ->
             popupRow.addView(TextView(this).apply {
                 text = label
-                textSize = 20f
+                textSize = 22f
+                typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
                 setTextColor(Color.parseColor(theme.textHex))
-                setPadding(dp(10), dp(6), dp(10), dp(6))
+                setPadding(dp(11), dp(8), dp(11), dp(8))
                 setOnClickListener {
                     feedback()
                     commitText(value)
@@ -741,7 +784,7 @@ class SLHKeyboardService : InputMethodService() {
             })
         }
         activePopup = pw
-        pw.showAsDropDown(anchor, 0, -anchor.height - dp(54))
+        pw.showAsDropDown(anchor, 0, -anchor.height - dp(62))
     }
 
     private fun handleKeyAction(raw: String, display: String) {
